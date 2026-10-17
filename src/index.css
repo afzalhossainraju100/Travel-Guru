@@ -1,9 +1,91 @@
+@import url("https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
 @import "tailwindcss";
-@plugin "daisyui";
-@import url("https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap");
+@plugin "daisyui" {
+  themes: false;
+}
 
-.bebas-neue-regular {
-  font-family: "Bebas Neue", sans-serif;
-  font-weight: 400;
-  font-style: normal;
+/* Travel Guru brand theme: deep river teal + Bangladeshi marigold */
+@plugin "daisyui/theme" {
+  name: "travelguru";
+  default: true;
+  color-scheme: light;
+  --color-base-100: #ffffff;
+  --color-base-200: #f4f8f9;
+  --color-base-300: #e3ecef;
+  --color-base-content: #0f2730;
+  --color-primary: #0b5266;
+  --color-primary-content: #ffffff;
+  --color-secondary: #f9a51a;
+  --color-secondary-content: #1f1300;
+  --color-accent: #0f9d77;
+  --color-accent-content: #ffffff;
+  --color-neutral: #0f2730;
+  --color-neutral-content: #eef6f8;
+  --color-info: #0284c7;
+  --color-info-content: #ffffff;
+  --color-success: #15803d;
+  --color-success-content: #ffffff;
+  --color-warning: #d97706;
+  --color-warning-content: #ffffff;
+  --color-error: #dc2626;
+  --color-error-content: #ffffff;
+  --radius-selector: 2rem;
+  --radius-field: 0.75rem;
+  --radius-box: 1.25rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
+}
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bebas Neue", "Plus Jakarta Sans", sans-serif;
+  --color-brand-50: #eef8fa;
+  --color-brand-100: #d5eef3;
+  --color-brand-500: #138aa6;
+  --color-brand-700: #0b5266;
+  --color-brand-900: #07303d;
+  --color-marigold: #f9a51a;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-base-200 text-base-content antialiased;
+}
+
+/* 3D tilt cards (see hooks/useTilt.js) */
+.tilt-card {
+  transform-style: preserve-3d;
+  transition: transform 0.25s ease-out, box-shadow 0.25s ease-out;
+  will-change: transform;
+}
+.tilt-card .tilt-pop {
+  transform: translateZ(40px);
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-up {
+  animation: fade-up 0.6s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .tilt-card { transform: none !important; }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; }
 }
