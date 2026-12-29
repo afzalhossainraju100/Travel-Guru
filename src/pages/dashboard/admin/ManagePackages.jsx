@@ -44,7 +44,7 @@ export default function ManagePackages() {
         <div className="grid gap-3">
           {query.data.items.map((pkg) => (
             <div key={pkg._id} className={`flex flex-col gap-4 rounded-box border border-base-300 bg-base-100 p-4 sm:flex-row sm:items-center ${pkg.isActive ? "" : "opacity-60"}`}>
-              <SmartImage src={pkg.image} alt="" className="h-20 w-full rounded-xl object-cover sm:w-28" />
+              <SmartImage src={pkg.image} size={320} alt="" className="h-20 w-full rounded-xl object-cover sm:w-28" />
               <div className="min-w-0 grow">
                 <div className="flex flex-wrap items-center gap-2">
                   {pkg.isActive ? <span className="badge badge-success badge-soft badge-sm">Live</span> : <span className="badge badge-ghost badge-sm">Hidden</span>}

@@ -25,7 +25,7 @@ export default function BookingListItem({ booking }) {
         {booking.type === "custom" ? (
           <div className="grid h-full place-items-center text-3xl">🧭</div>
         ) : (
-          <SmartImage src={image} alt="" className="h-full w-full object-cover" loading="lazy" />
+          <SmartImage src={image} size={320} alt="" className="h-full w-full object-cover" loading="lazy" />
         )}
       </div>
       <div className="min-w-0 grow">

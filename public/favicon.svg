@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="JR Tour &amp; Travels">
+  <defs><linearGradient id="s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc233"/><stop offset="1" stop-color="#f58a0b"/></linearGradient></defs>
+  <rect width="64" height="64" rx="14" fill="#fff"/>
+  <circle cx="32" cy="29" r="25" fill="url(#s)"/>
+  <path d="M5 21h13M46 15h13M50 33h10" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M15 30h-3.5v8M49 30h3.5v8" fill="none" stroke="#141414" stroke-width="3" stroke-linecap="round"/>
+  <rect x="19" y="50" width="7" height="8" rx="2" fill="#141414"/><rect x="38" y="50" width="7" height="8" rx="2" fill="#141414"/>
+  <rect x="15" y="19" width="34" height="35" rx="7" fill="#141414"/>
+  <rect x="19" y="26" width="26" height="14" rx="3" fill="#fff"/>
+  <rect x="25" y="21.5" width="14" height="2.2" rx="1.1" fill="#ffc233"/>
+  <circle cx="22" cy="47" r="2.6" fill="#ffc233"/><circle cx="42" cy="47" r="2.6" fill="#ffc233"/>
+  <rect x="27" y="45.5" width="10" height="3" rx="1.5" fill="#fff"/>
+</svg>

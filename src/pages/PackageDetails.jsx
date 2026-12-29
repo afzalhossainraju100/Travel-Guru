@@ -148,6 +148,7 @@ export default function PackageDetails() {
       <div className="mt-2 grid gap-3 md:grid-cols-4 md:grid-rows-2">
         <SmartImage
           src={gallery[0]}
+          size={1280}
           alt={pkg.title}
           className="h-72 w-full rounded-box object-cover md:col-span-3 md:row-span-2 md:h-[440px]"
         />

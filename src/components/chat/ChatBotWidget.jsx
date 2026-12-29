@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { FaRobot, FaXmark, FaPaperPlane } from "react-icons/fa6";
 import { aiApi } from "../../services";
 import { money } from "../../lib/format";
+import { sizedImageUrl } from "../../lib/images";
 
 const STARTERS = [
   "Best budget trip this month?",
@@ -75,7 +76,7 @@ export default function ChatBotWidget() {
                     <div className="mt-2 space-y-2">
                       {m.packages.map((p) => (
                         <Link key={p._id} to={`/packages/${p._id}`} onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg bg-base-200 p-2 hover:bg-base-300">
-                          {p.image ? <img src={p.image} alt="" className="h-10 w-10 rounded object-cover" /> : null}
+                          {p.image ? <img src={sizedImageUrl(p.image, 120)} alt="" className="h-10 w-10 rounded object-cover" /> : null}
                           <span className="min-w-0">
                             <span className="block truncate text-xs font-bold">{p.title}</span>
                             <span className="text-xs text-primary">{money(p.priceBdt)}</span>

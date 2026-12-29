@@ -15,10 +15,13 @@ const links = [
 
 export function Avatar({ user, size = "w-9" }) {
   const name = user?.name || user?.email || "?";
-  return user?.profileImage ? (
+  // Google profile photo links expire; fall back to the initial instead of a broken image.
+  const [brokenSrc, setBrokenSrc] = useState(null);
+  const src = user?.profileImage;
+  return src && src !== brokenSrc ? (
     <div className="avatar">
       <div className={`${size} rounded-full ring-2 ring-primary/20`}>
-        <img src={user.profileImage} alt={name} referrerPolicy="no-referrer" />
+        <img src={src} alt={name} referrerPolicy="no-referrer" onError={() => setBrokenSrc(src)} />
       </div>
     </div>
   ) : (

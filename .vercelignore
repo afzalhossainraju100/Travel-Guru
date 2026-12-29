@@ -1,0 +1,8 @@
+# The Vercel CLI does not read .gitignore — keep secrets and local builds out of uploads.
+# VITE_* values are set in Vercel → Project → Settings → Environment Variables.
+.env
+.env.*
+!.env.example
+node_modules
+dist
+*.log

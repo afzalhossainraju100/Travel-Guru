@@ -196,7 +196,7 @@ export default function BookingDetails() {
               </div>
             ) : (
               <div className="mt-3 flex flex-col gap-4 sm:flex-row">
-                <SmartImage src={snapshot.image} alt="" className="h-28 w-full rounded-xl object-cover sm:w-40" />
+                <SmartImage src={snapshot.image} size={320} alt="" className="h-28 w-full rounded-xl object-cover sm:w-40" />
                 <div className="grow">
                   <DetailRow label="Package">
                     {booking.packageId ? <Link className="link" to={`/packages/${booking.packageId}`}>{snapshot.title}</Link> : snapshot.title}

@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FaGoogle } from "react-icons/fa6";
 import toast from "react-hot-toast";
 import heroBg from "../../assets/images/hero-bg.webp";
 import { useAuth } from "../../context/AuthContext";
 import { authErrorMessage } from "../../lib/authErrors";
+import { preloadGoogleSignIn } from "../../lib/firebase";
 
 export function AuthShell({ title, subtitle, children, footer }) {
   return (
@@ -39,9 +40,17 @@ export function AuthShell({ title, subtitle, children, footer }) {
   );
 }
 
+// The user closed the popup or clicked twice — not worth an error toast.
+const SILENT_GOOGLE_ERRORS = ["auth/popup-closed-by-user", "auth/cancelled-popup-request"];
+
 export function GoogleButton({ label = "Continue with Google", onSuccess }) {
   const { loginWithGoogle } = useAuth();
   const [busy, setBusy] = useState(false);
+
+  // Warm up Firebase's popup helper so the click opens the Google window immediately.
+  useEffect(() => {
+    preloadGoogleSignIn();
+  }, []);
 
   const handleClick = async () => {
     setBusy(true);
@@ -49,14 +58,23 @@ export function GoogleButton({ label = "Continue with Google", onSuccess }) {
       await loginWithGoogle();
       onSuccess?.();
     } catch (error) {
-      toast.error(authErrorMessage(error));
+      if (!SILENT_GOOGLE_ERRORS.includes(error?.code)) {
+        toast.error(authErrorMessage(error), { duration: 6000 });
+      }
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <button type="button" onClick={handleClick} disabled={busy} className="btn btn-outline w-full gap-3">
+    <button
+      type="button"
+      onClick={handleClick}
+      onPointerEnter={preloadGoogleSignIn}
+      onFocus={preloadGoogleSignIn}
+      disabled={busy}
+      className="btn btn-outline w-full gap-3"
+    >
       {busy ? <span className="loading loading-spinner loading-sm" /> : <FaGoogle className="text-[#ea4335]" />}
       {label}
     </button>

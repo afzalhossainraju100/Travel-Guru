@@ -51,7 +51,8 @@ export default function Footer() {
         </div>
       </div>
       <div className="border-t border-white/10 py-5 text-center text-xs text-neutral-content/60">
-        © {new Date().getFullYear()} Travel Guru. All rights reserved.
+        © {new Date().getFullYear()} Travel Guru. All rights reserved. ·{" "}
+        <Link className="hover:text-secondary" to="/credits">Photo credits</Link>
       </div>
     </footer>
   );
