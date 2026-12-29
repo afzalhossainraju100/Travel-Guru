@@ -1,3 +1,9 @@
 {
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "rewrites": [
+    {
+      "source": "/__/(.*)",
+      "destination": "https://react-router-auth-projec-f8d6b.firebaseapp.com/__/$1"
+    },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
 }

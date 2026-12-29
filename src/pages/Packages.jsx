@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { keys, packagesApi } from "../services";
-import { CATEGORIES } from "../lib/format";
+import { CATEGORIES, money } from "../lib/format";
+import { Reveal } from "../components/motion/Reveal";
 import PackageCard from "../components/packages/PackageCard";
 import { EmptyState, ErrorState } from "../components/ui/Feedback";
 
@@ -23,7 +24,18 @@ const PRICE_RANGES = [
 
 export default function Packages() {
   const [params, setParams] = useSearchParams();
-  const [search, setSearch] = useState(params.get("search") || "");
+  const urlSearch = params.get("search") || "";
+  const [search, setSearch] = useState(urlSearch);
+
+  // The URL can also change from outside this box (nav link, back button, chat).
+  // Follow those changes, but ignore the echo of our own debounced update.
+  const [seenUrlSearch, setSeenUrlSearch] = useState(urlSearch);
+  const [pushedSearch, setPushedSearch] = useState(urlSearch);
+  if (urlSearch !== seenUrlSearch) {
+    setSeenUrlSearch(urlSearch);
+    if (urlSearch !== pushedSearch) setSearch(urlSearch);
+    setPushedSearch(urlSearch);
+  }
 
   const filters = {
     search: params.get("search") || undefined,
@@ -44,12 +56,16 @@ export default function Packages() {
 
   // Debounce typing into the URL.
   useEffect(() => {
-    const current = params.get("search") || "";
-    if (search.trim() === current) return undefined;
-    const id = setTimeout(() => update({ search: search.trim() }), 350);
+    const next = search.trim();
+    if (next === urlSearch) return undefined;
+    const id = setTimeout(() => {
+      setPushedSearch(next);
+      update({ search: next });
+    }, 350);
     return () => clearTimeout(id);
+    // `params` is a dependency so a filter clicked mid-typing isn't overwritten.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [search]);
+  }, [search, params]);
 
   const query = useQuery({
     queryKey: keys.packages(filters),
@@ -59,7 +75,16 @@ export default function Packages() {
 
   const activePrice = PRICE_RANGES.find(
     (r) => r.min === (filters.minPrice || "") && r.max === (filters.maxPrice || ""),
-  ) || PRICE_RANGES[0];
+  ) || {
+    // A range from a link, e.g. the home page trip finder
+    label: [filters.minPrice && `From ${money(filters.minPrice)}`, filters.maxPrice && `Up to ${money(filters.maxPrice)}`]
+      .filter(Boolean).join(" · "),
+    min: filters.minPrice || "",
+    max: filters.maxPrice || "",
+  };
+  const priceOptions = PRICE_RANGES.includes(activePrice) ? PRICE_RANGES : [...PRICE_RANGES, activePrice];
+  const hasFilters = Boolean(urlSearch || filters.category || filters.minPrice || filters.maxPrice);
+  const clearFilters = () => update({ search: "", category: "", minPrice: "", maxPrice: "" });
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10">
@@ -72,7 +97,7 @@ export default function Packages() {
         <input
           type="search"
           className="input mt-6 w-full max-w-lg text-base-content"
-          placeholder="Search by place, e.g. Sajek or Sylhet"
+          placeholder="Search by place, e.g. Bandarban or Sylhet"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           aria-label="Search packages"
@@ -100,12 +125,12 @@ export default function Packages() {
             className="select select-sm w-auto"
             value={activePrice.label}
             onChange={(e) => {
-              const r = PRICE_RANGES.find((p) => p.label === e.target.value);
+              const r = priceOptions.find((p) => p.label === e.target.value);
               update({ minPrice: r.min, maxPrice: r.max });
             }}
             aria-label="Price range"
           >
-            {PRICE_RANGES.map((r) => <option key={r.label}>{r.label}</option>)}
+            {priceOptions.map((r) => <option key={r.label}>{r.label}</option>)}
           </select>
           <select
             className="select select-sm w-auto"
@@ -130,15 +155,21 @@ export default function Packages() {
             icon="🗺️"
             title="No packages match your search"
             message="Try another place or clear the filters — or let us build a trip just for you."
-            action={<Link to="/custom-tour" className="btn btn-primary">Plan a custom tour</Link>}
+            action={
+              <div className="flex flex-wrap justify-center gap-2">
+                <button className="btn btn-outline" onClick={clearFilters}>Clear filters</button>
+                <Link to="/custom-tour" className="btn btn-primary">Plan a custom tour</Link>
+              </div>
+            }
           />
         ) : (
           <>
-            <p className="mb-4 text-sm text-base-content/60">
+            <p className="mb-4 flex min-h-8 items-center gap-2 text-sm text-base-content/70" aria-live="polite">
               {query.data.total} package{query.data.total === 1 ? "" : "s"} found
+              {hasFilters ? <button className="btn btn-ghost btn-sm" onClick={clearFilters}>Clear filters</button> : null}
             </p>
             <div className={`grid gap-6 sm:grid-cols-2 lg:grid-cols-3 ${query.isPlaceholderData ? "opacity-60" : ""}`}>
-              {query.data.items.map((pkg) => <PackageCard key={pkg._id} pkg={pkg} />)}
+              {query.data.items.map((pkg) => <Reveal key={pkg._id}><PackageCard pkg={pkg} /></Reveal>)}
             </div>
             {query.data.pages > 1 ? (
               <div className="join mt-10 flex justify-center">
@@ -146,7 +177,12 @@ export default function Packages() {
                   <button
                     key={page}
                     className={`btn join-item ${page === filters.page ? "btn-primary" : ""}`}
-                    onClick={() => update({ page: String(page) })}
+                    aria-label={`Page ${page}`}
+                    aria-current={page === filters.page ? "page" : undefined}
+                    onClick={() => {
+                      update({ page: String(page) });
+                      window.scrollTo({ top: 0 });
+                    }}
                   >
                     {page}
                   </button>

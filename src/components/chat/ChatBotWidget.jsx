@@ -8,13 +8,13 @@ import { sizedImageUrl } from "../../lib/images";
 const STARTERS = [
   "Best budget trip this month?",
   "How do custom tours work?",
-  "What's included in Sajek?",
+  "What's included in Bandarban?",
   "Where is my booking?",
 ];
 
 const WELCOME = {
   role: "assistant",
-  content: "Hi! I'm Guru, your Travel Guru assistant 🌴 Ask me about destinations, prices, what's included, or the status of your booking.",
+  content: "Hi! I'm the JR Tour & Travels assistant. Ask me about destinations, prices, what's included, or the status of your booking.",
 };
 
 export default function ChatBotWidget() {
@@ -58,8 +58,8 @@ export default function ChatBotWidget() {
             <div className="flex items-center gap-2">
               <FaRobot className="text-xl" />
               <div>
-                <p className="font-bold leading-tight">Guru · AI travel assistant</p>
-                <p className="text-xs text-primary-content/70">Answers from live Travel Guru data</p>
+                <p className="font-bold leading-tight">JR travel assistant</p>
+                <p className="text-xs text-primary-content/70">Answers from live JR Tour & Travels data</p>
               </div>
             </div>
             <button className="btn btn-ghost btn-sm btn-circle text-primary-content" onClick={() => setOpen(false)} aria-label="Close chat">

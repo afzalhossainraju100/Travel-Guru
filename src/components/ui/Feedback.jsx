@@ -35,7 +35,7 @@ export function ErrorState({ error, onRetry }) {
 
 export function SectionHeading({ eyebrow, title, subtitle, action, center = false }) {
   return (
-    <div className={`flex flex-wrap items-end justify-between gap-4 ${center ? "flex-col items-center text-center" : ""}`}>
+    <div className={`flex gap-4 ${center ? "flex-col items-center text-center" : "flex-wrap items-end justify-between"}`}>
       <div>
         {eyebrow ? (
           <p className="text-xs font-bold uppercase tracking-[0.25em] text-primary">{eyebrow}</p>

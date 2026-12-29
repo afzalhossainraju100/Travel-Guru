@@ -27,8 +27,12 @@ export default function NumberStepper({ value, onChange, min = 1, max = 100, lab
         value={draft ?? value}
         onChange={(e) => {
           const text = e.target.value.replace(/\D/g, "").slice(0, 3);
-          setDraft(text);
+          // Never show a number the form won't submit: over the limit snaps to max.
+          setDraft(Number(text) > max ? null : text);
           if (text) onChange(clamp(Number(text)));
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") setDraft(null);
         }}
         onBlur={() => setDraft(null)}
       />

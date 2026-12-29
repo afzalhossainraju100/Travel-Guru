@@ -7,6 +7,7 @@ import toast from "react-hot-toast";
 import { FaLock } from "react-icons/fa6";
 import { bookingsApi, keys, paymentsApi } from "../services";
 import { money, bookingTitle, formatDate } from "../lib/format";
+import { BRAND } from "../lib/brand";
 import { PageLoader, ErrorState, EmptyState } from "../components/ui/Feedback";
 
 const publishableKey = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY;
@@ -68,9 +69,11 @@ function PaymentForm({ booking }) {
         {busy ? <span className="loading loading-spinner loading-sm" /> : <FaLock />}
         Pay {money(booking.totalPrice)}
       </button>
-      <p className="text-center text-xs text-base-content/60">
-        Test mode: use card 4242 4242 4242 4242, any future date and any CVC.
-      </p>
+      {publishableKey.startsWith("pk_test_") ? (
+        <p className="text-center text-xs text-base-content/60">
+          Test mode: use card 4242 4242 4242 4242, any future date and any CVC.
+        </p>
+      ) : null}
     </form>
   );
 }
@@ -138,7 +141,7 @@ export default function Checkout() {
           <StripeCheckout booking={booking} />
         ) : (
           <div className="alert alert-warning alert-soft">
-            Online card payment isn't configured yet. Please call +880 1516503901 to pay by cash or bKash.
+            Online card payment isn't configured yet. Please call {BRAND.phone} to pay by cash or bKash.
           </div>
         )}
       </div>

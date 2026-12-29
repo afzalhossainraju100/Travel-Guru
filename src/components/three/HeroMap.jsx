@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Html } from "@react-three/drei";
 import * as THREE from "three";
 import { BANGLADESH_RINGS } from "../../lib/bangladeshOutline";
 import { project } from "../../lib/destinations";
@@ -26,15 +25,15 @@ function Land() {
 
   return (
     <mesh geometry={geometry}>
-      <meshStandardMaterial attach="material-0" color="#1b9ab8" roughness={0.75} />
+      <meshStandardMaterial attach="material-0" color="#138aa6" roughness={0.75} />
       <meshStandardMaterial attach="material-1" color="#0a4252" roughness={0.9} />
     </mesh>
   );
 }
 
-function Pin({ destination, active, onSelect }) {
-  const [hovered, setHovered] = useState(false);
+function Pin({ destination, active, hovered, onSelect, onHover, onTrack }) {
   const ring = useRef(null);
+  const anchor = useRef(null);
   const [x, y] = position(destination);
   const raised = active || hovered;
 
@@ -48,6 +47,13 @@ function Pin({ destination, active, onSelect }) {
     };
   }, [hovered]);
 
+  // Keep the HTML tooltip above the hovered pin while the map sways.
+  useFrame(({ camera, size }) => {
+    if (!hovered || !anchor.current) return;
+    const point = anchor.current.getWorldPosition(new THREE.Vector3()).project(camera);
+    onTrack(((point.x + 1) / 2) * size.width, ((1 - point.y) / 2) * size.height);
+  });
+
   useFrame(({ clock }) => {
     if (!ring.current) return;
     const t = (clock.elapsedTime * 0.7) % 1;
@@ -56,7 +62,7 @@ function Pin({ destination, active, onSelect }) {
   });
 
   return (
-    <group position={[x, y, DEPTH + 0.02]}>
+    <group ref={anchor} position={[x, y, DEPTH + 0.02]}>
       {/* Invisible, larger hit area: the visible pin is small. */}
       <mesh
         position={[0, 0, 0.12]}
@@ -66,9 +72,9 @@ function Pin({ destination, active, onSelect }) {
         }}
         onPointerOver={(e) => {
           e.stopPropagation();
-          setHovered(true);
+          onHover(destination);
         }}
-        onPointerOut={() => setHovered(false)}
+        onPointerOut={() => onHover(null)}
       >
         <sphereGeometry args={[0.12, 8, 8]} />
         <meshBasicMaterial transparent opacity={0} depthWrite={false} />
@@ -89,13 +95,6 @@ function Pin({ destination, active, onSelect }) {
           <meshBasicMaterial color="#f9a51a" transparent opacity={0.7} depthWrite={false} />
         </mesh>
       ) : null}
-      {raised ? (
-        <Html position={[0, 0, 0.36]} center zIndexRange={[20, 0]} style={{ pointerEvents: "none" }}>
-          <div className="whitespace-nowrap rounded-full bg-white px-3 py-1 text-xs font-bold text-brand-900 shadow-lg">
-            {destination.name}
-          </div>
-        </Html>
-      ) : null}
     </group>
   );
 }
@@ -109,8 +108,8 @@ function Bus({ target }) {
   useFrame((_, delta) => {
     const node = bus.current;
     if (!node) return;
-    const dx = goalX - node.position.x;
-    const dy = goalY - 0.17 - node.position.y; // park just below the pin
+    const dx = goalX - 0.24 - node.position.x;
+    const dy = goalY - 0.04 - node.position.y; // park just beside the pin
     const distance = Math.hypot(dx, dy);
     if (distance < 0.004) return;
     const dt = Math.min(delta, 0.05); // a paused tab must not teleport it
@@ -124,21 +123,26 @@ function Bus({ target }) {
 
   return (
     <group ref={bus} position={[start[0], start[1], DEPTH + 0.05]} scale={1.15}>
-      <mesh position={[0, 0, 0.055]}>
-        <boxGeometry args={[0.26, 0.1, 0.1]} />
+      <mesh position={[0, 0, 0.045]}>
+        <boxGeometry args={[0.27, 0.11, 0.05]} />
         <meshStandardMaterial color="#ffffff" roughness={0.35} />
       </mesh>
-      <mesh position={[0.012, 0, 0.07]}>
-        <boxGeometry args={[0.242, 0.104, 0.04]} />
+      {/* window band, inset under the roof */}
+      <mesh position={[0, 0, 0.09]}>
+        <boxGeometry args={[0.262, 0.102, 0.045]} />
         <meshStandardMaterial color="#10191d" roughness={0.2} />
       </mesh>
-      <mesh position={[0, 0, 0.022]}>
-        <boxGeometry args={[0.264, 0.104, 0.014]} />
+      <mesh position={[0, 0, 0.12]}>
+        <boxGeometry args={[0.27, 0.11, 0.016]} />
+        <meshStandardMaterial color="#ffffff" roughness={0.35} />
+      </mesh>
+      <mesh position={[-0.02, 0, 0.134]}>
+        <boxGeometry args={[0.12, 0.06, 0.014]} />
         <meshStandardMaterial color="#f9a51a" />
       </mesh>
       {[-0.08, 0.08].map((x) => (
-        <mesh key={x} position={[x, 0, 0]}>
-          <cylinderGeometry args={[0.025, 0.025, 0.112, 14]} />
+        <mesh key={x} position={[x, 0, 0.014]}>
+          <cylinderGeometry args={[0.028, 0.028, 0.118, 16]} />
           <meshStandardMaterial color="#10191d" />
         </mesh>
       ))}
@@ -146,7 +150,7 @@ function Bus({ target }) {
   );
 }
 
-function Scene({ destinations, selected, onSelect, drag }) {
+function Scene({ destinations, selected, hovered, onSelect, onHover, onTrack, drag }) {
   const group = useRef(null);
   useFrame(({ clock }, delta) => {
     if (!group.current) return;
@@ -155,11 +159,19 @@ function Scene({ destinations, selected, onSelect, drag }) {
   });
 
   return (
-    <group rotation={[TILT, 0, 0]}>
+    <group position={[0, 0.3, 0]} rotation={[TILT, 0, 0]}>
       <group ref={group}>
         <Land />
         {destinations.map((d) => (
-          <Pin key={d.key} destination={d} active={d.key === selected?.key} onSelect={onSelect} />
+          <Pin
+            key={d.key}
+            destination={d}
+            active={d.key === selected?.key}
+            hovered={d.key === hovered?.key}
+            onSelect={onSelect}
+            onHover={onHover}
+            onTrack={onTrack}
+          />
         ))}
         {selected?.coords ? <Bus target={selected} /> : null}
       </group>
@@ -169,9 +181,16 @@ function Scene({ destinations, selected, onSelect, drag }) {
 
 export default function HeroMap({ destinations, selected, onSelect }) {
   const wrapper = useRef(null);
+  const tooltip = useRef(null);
+  const [hovered, setHovered] = useState(null);
   const drag = useRef({ active: false, x: 0, yaw: 0 });
   const inView = useInView(wrapper);
   const pinned = useMemo(() => destinations.filter((d) => d.coords), [destinations]);
+
+  // Runs every frame while a pin is hovered, so it skips React state.
+  const trackTooltip = (left, top) => {
+    if (tooltip.current) tooltip.current.style.transform = `translate(${left}px, ${top}px) translate(-50%, -170%)`;
+  };
 
   const endDrag = () => {
     drag.current.active = false;
@@ -180,7 +199,7 @@ export default function HeroMap({ destinations, selected, onSelect }) {
   return (
     <div
       ref={wrapper}
-      className="h-full w-full cursor-grab touch-pan-y active:cursor-grabbing"
+      className="relative h-full w-full cursor-grab touch-pan-y active:cursor-grabbing"
       onPointerDown={(e) => {
         drag.current.active = true;
         drag.current.x = e.clientX;
@@ -197,7 +216,7 @@ export default function HeroMap({ destinations, selected, onSelect }) {
     >
       <Canvas
         frameloop={inView ? "always" : "never"}
-        camera={{ position: [0, 0.05, 5.1], fov: 42 }}
+        camera={{ position: [0, 0, 4.7], fov: 42 }}
         dpr={[1, 1.5]}
         gl={{ antialias: true, alpha: true, powerPreference: "low-power" }}
         style={{ touchAction: "pan-y" }}
@@ -205,8 +224,24 @@ export default function HeroMap({ destinations, selected, onSelect }) {
       >
         <ambientLight intensity={1.1} />
         <directionalLight position={[2, 3, 5]} intensity={2.2} />
-        <Scene destinations={pinned} selected={selected} onSelect={onSelect} drag={drag} />
+        <Scene
+          destinations={pinned}
+          selected={selected}
+          hovered={hovered}
+          onSelect={onSelect}
+          onHover={setHovered}
+          onTrack={trackTooltip}
+          drag={drag}
+        />
       </Canvas>
+      <div
+        ref={tooltip}
+        data-map-tooltip
+        aria-hidden="true"
+        className={`pointer-events-none absolute left-0 top-0 whitespace-nowrap rounded-full bg-white px-3 py-1 text-xs font-bold text-brand-900 shadow-lg transition-opacity ${hovered ? "opacity-100" : "opacity-0"}`}
+      >
+        {hovered?.name}
+      </div>
     </div>
   );
 }

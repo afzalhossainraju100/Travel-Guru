@@ -3,10 +3,10 @@ import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { adminApi, bookingsApi, keys } from "../../services";
-import { money, splitList, todayISO } from "../../lib/format";
+import { localISODate, money, splitList, todayISO } from "../../lib/format";
 import { Modal, ConfirmDialog } from "../ui/Modal";
 
-const inDays = (n) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+const inDays = (n) => localISODate(new Date(Date.now() + n * 86_400_000));
 
 function QuoteForm({ booking, onDone }) {
   const existing = booking.quote;

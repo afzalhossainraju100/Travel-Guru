@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { FaSuitcaseRolling, FaHeart, FaMapLocationDot, FaCircleExclamation } from "react-icons/fa6";
 import { bookingsApi, keys, wishlistApi } from "../../services";
 import { useAuth } from "../../context/AuthContext";
-import { money, formatDate, bookingTitle } from "../../lib/format";
+import { money, formatDate, bookingTitle, todayISO } from "../../lib/format";
 import BookingListItem from "../../components/booking/BookingListItem";
 import { EmptyState, ErrorState } from "../../components/ui/Feedback";
 
@@ -17,7 +17,7 @@ export default function TravelerOverview() {
     (b) => b.status === "quoted" || (b.status === "approved" && b.paymentStatus !== "paid"),
   );
   const upcoming = items
-    .filter((b) => b.status === "confirmed" && b.travelDate >= new Date().toISOString().slice(0, 10))
+    .filter((b) => b.status === "confirmed" && b.travelDate >= todayISO())
     .sort((a, b) => a.travelDate.localeCompare(b.travelDate));
   const spent = items.filter((b) => b.paymentStatus === "paid").reduce((s, b) => s + b.totalPrice, 0);
   const nextTrip = upcoming[0];

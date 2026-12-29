@@ -1,7 +1,8 @@
 import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { FaPrint } from "react-icons/fa6";
-import logo from "../assets/images/logo.png";
+import { BrandLogo } from "../components/layout/BrandLogo";
+import { BRAND } from "../lib/brand";
 import { bookingsApi, keys } from "../services";
 import { money, formatDate, formatDateTime, bookingTitle } from "../lib/format";
 import { PageLoader, ErrorState, EmptyState } from "../components/ui/Feedback";
@@ -35,12 +36,12 @@ export default function Invoice() {
       <article className="rounded-box border border-base-300 bg-base-100 p-8 sm:p-12">
         <header className="flex flex-wrap items-start justify-between gap-6 border-b border-base-300 pb-6">
           <div>
-            <img src={logo} alt="Travel Guru" className="h-12 w-auto" />
-            <p className="mt-2 text-sm text-base-content/60">Travel Guru · Dhaka, Bangladesh<br />+880 1516503901</p>
+            <BrandLogo className="h-24 w-auto" />
+            <p className="mt-3 max-w-xs text-xs text-base-content/70">{BRAND.address}<br />{BRAND.phone}</p>
           </div>
           <div className="text-right">
             <p className="text-3xl font-extrabold tracking-tight">INVOICE</p>
-            <p className="font-mono text-sm">INV-{booking.code.replace("TG-", "")}</p>
+            <p className="font-mono text-sm">INV-{booking.code.replace(/^(JR|TG)-/, "")}</p>
             <span className="badge badge-success mt-2">PAID</span>
           </div>
         </header>
@@ -86,7 +87,7 @@ export default function Invoice() {
         {booking.quote?.inclusions?.length ? (
           <p className="mt-6 text-xs text-base-content/60">Includes: {booking.quote.inclusions.join(" · ")}</p>
         ) : null}
-        <p className="mt-8 text-center text-xs text-base-content/50">Thank you for traveling with Travel Guru. Have a wonderful trip!</p>
+        <p className="mt-8 text-center text-xs text-base-content/50">Thank you for traveling with {BRAND.name}. Have a wonderful trip!</p>
       </article>
     </div>
   );

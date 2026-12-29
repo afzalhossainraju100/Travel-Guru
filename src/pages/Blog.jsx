@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { blogsApi, keys } from "../services";
+import { displayAuthor } from "../lib/brand";
 import { formatDate } from "../lib/format";
 import { EmptyState, ErrorState, SectionHeading } from "../components/ui/Feedback";
 
@@ -35,7 +36,7 @@ export default function Blog() {
     <div className="mx-auto max-w-7xl px-4 py-12">
       <SectionHeading
         center
-        eyebrow="Travel Guru stories"
+        eyebrow="JR Tour & Travels stories"
         title="See Bangladesh before you go"
         subtitle="Destination films, travel tips and highlights from our trips."
       />
@@ -78,7 +79,7 @@ export default function Blog() {
                     <h2 className="line-clamp-2 text-lg font-bold">{blog.title}</h2>
                     {blog.description ? <p className="line-clamp-3 text-sm text-base-content/70">{blog.description}</p> : null}
                     <div className="flex justify-between border-t border-base-300 pt-3 text-xs text-base-content/60">
-                      <span>{blog.author || "Travel Guru"} · {blog.location || "Bangladesh"}</span>
+                      <span>{displayAuthor(blog.author)} · {blog.location || "Bangladesh"}</span>
                       <span>{formatDate(blog.createdAt || blog.publishedAt, "")} {blog.duration ? `· ${blog.duration}` : ""}</span>
                     </div>
                   </div>

@@ -41,7 +41,7 @@ api.interceptors.response.use(
       (error.code === "ECONNABORTED"
         ? "The server took too long to respond."
         : !response
-          ? "Cannot reach the Travel Guru server. Check your connection."
+          ? "Cannot reach the JR Tour & Travels server. Check your connection."
           : error.message);
     return Promise.reject(error);
   },

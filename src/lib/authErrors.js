@@ -6,7 +6,11 @@ const FIREBASE_ERRORS = {
   "auth/weak-password": "Password must be at least 6 characters.",
   "auth/invalid-email": "Enter a valid email address.",
   "auth/too-many-requests": "Too many attempts. Please wait a moment and try again.",
-  "auth/popup-closed-by-user": "Google sign-in was cancelled.",
+  "auth/user-cancelled": "Google sign-in was cancelled.",
+  "auth/web-storage-unsupported": "Your browser is blocking cookies. Allow them for this site, then try again.",
+  "auth/user-disabled": "This account has been disabled. Please contact us.",
+  "auth/popup-closed-by-user":
+    "The Google window closed before sign-in finished. Please try again.",
   "auth/popup-blocked":
     "Your browser blocked the Google window. Click “Continue with Google” again, or allow pop-ups for this site.",
   "auth/unauthorized-domain": "Google sign-in isn't enabled for this website address yet.",

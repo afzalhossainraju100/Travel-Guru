@@ -6,6 +6,7 @@ import { FaPhone, FaEnvelope, FaPrint, FaCreditCard } from "react-icons/fa6";
 import { bookingsApi, keys } from "../../services";
 import { useAuth } from "../../context/AuthContext";
 import { money, formatDate, formatDateTime, bookingTitle, durationText } from "../../lib/format";
+import { BRAND } from "../../lib/brand";
 import { PageLoader, ErrorState, EmptyState } from "../../components/ui/Feedback";
 import { StatusBadge, PaymentBadge, TypeBadge } from "../../components/ui/Badges";
 import { ConfirmDialog } from "../../components/ui/Modal";
@@ -49,7 +50,7 @@ function TravelerActions({ booking, onUpdated }) {
           <Link to={`/checkout/${booking._id}`} className="btn btn-secondary mt-4 gap-2">
             <FaCreditCard /> Pay {money(booking.totalPrice)}
           </Link>
-          <p className="mt-3 text-xs text-primary-content/70">Prefer cash or bKash? Call +880 1516503901 and our team will record it.</p>
+          <p className="mt-3 text-xs text-primary-content/70">Prefer cash or bKash? Call <a className="font-bold underline" href={BRAND.phoneHref}>{BRAND.phone}</a> and our team will record it.</p>
         </div>
       ) : null}
 

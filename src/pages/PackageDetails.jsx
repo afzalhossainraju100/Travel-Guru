@@ -7,7 +7,7 @@ import {
 } from "react-icons/fa6";
 import { keys, packagesApi } from "../services";
 import { useAuth } from "../context/AuthContext";
-import { money, durationText, formatDate, categoryLabel, timeAgo } from "../lib/format";
+import { money, durationText, nextDeparture, categoryLabel, timeAgo } from "../lib/format";
 import { PageLoader, ErrorState, EmptyState } from "../components/ui/Feedback";
 import { Stars, StarInput } from "../components/ui/Badges";
 import WishlistButton from "../components/packages/WishlistButton";
@@ -16,13 +16,19 @@ import SmartImage from "../components/ui/SmartImage";
 function Reviews({ packageId }) {
   const { user, isAdmin } = useAuth();
   const queryClient = useQueryClient();
-  const [rating, setRating] = useState(5);
-  const [comment, setComment] = useState("");
+  // null = untouched, so the form can start from the traveler's saved review
+  const [ratingDraft, setRating] = useState(null);
+  const [commentDraft, setComment] = useState(null);
 
   const reviews = useQuery({
     queryKey: keys.reviews(packageId),
     queryFn: () => packagesApi.reviews(packageId),
   });
+
+  const items = reviews.data?.items || [];
+  const mine = user ? items.find((r) => String(r.userId) === String(user._id)) : undefined;
+  const rating = ratingDraft ?? mine?.rating ?? 5;
+  const comment = commentDraft ?? mine?.comment ?? "";
 
   const refresh = () => {
     queryClient.invalidateQueries({ queryKey: keys.reviews(packageId) });
@@ -33,7 +39,8 @@ function Reviews({ packageId }) {
     mutationFn: () => packagesApi.review(packageId, { rating, comment }),
     onSuccess: () => {
       toast.success("Thanks for your review!");
-      setComment("");
+      setComment(null);
+      setRating(null);
       refresh();
     },
     onError: (error) => toast.error(error.message),
@@ -44,9 +51,6 @@ function Reviews({ packageId }) {
     onSuccess: refresh,
     onError: (error) => toast.error(error.message),
   });
-
-  const items = reviews.data?.items || [];
-  const mine = items.find((r) => String(r.userId) === String(user?._id));
 
   return (
     <section id="reviews" className="scroll-mt-24">
@@ -73,7 +77,7 @@ function Reviews({ packageId }) {
           />
           <button className="btn btn-primary btn-sm mt-2" disabled={submit.isPending || !comment.trim()}>
             {submit.isPending ? <span className="loading loading-spinner loading-xs" /> : null}
-            Post review
+            {mine ? "Update review" : "Post review"}
           </button>
           <p className="mt-2 text-xs text-base-content/60">Only travelers with a confirmed booking for this package can post.</p>
         </form>
@@ -82,6 +86,8 @@ function Reviews({ packageId }) {
       <div className="mt-4 space-y-3">
         {reviews.isPending ? (
           <div className="skeleton h-24" />
+        ) : reviews.isError ? (
+          <ErrorState error={reviews.error} onRetry={reviews.refetch} />
         ) : items.length === 0 ? (
           <p className="text-sm text-base-content/60">No reviews yet.</p>
         ) : (
@@ -133,7 +139,8 @@ export default function PackageDetails() {
   }
 
   const pkg = query.data.package;
-  const gallery = [pkg.image, ...pkg.spots.map((s) => s.image)].filter(Boolean);
+  const gallery = [{ src: pkg.image, alt: pkg.title }, ...pkg.spots.map((s) => ({ src: s.image, alt: s.name }))]
+    .filter((photo, i, all) => photo.src && all.findIndex((p) => p.src === photo.src) === i);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
@@ -147,13 +154,13 @@ export default function PackageDetails() {
 
       <div className="mt-2 grid gap-3 md:grid-cols-4 md:grid-rows-2">
         <SmartImage
-          src={gallery[0]}
+          src={gallery[0]?.src}
           size={1280}
           alt={pkg.title}
           className="h-72 w-full rounded-box object-cover md:col-span-3 md:row-span-2 md:h-[440px]"
         />
-        {gallery.slice(1, 3).map((src, i) => (
-          <SmartImage key={src} src={src} alt={pkg.spots[i]?.name || ""} loading="lazy" className="hidden h-full w-full rounded-box object-cover md:block" />
+        {gallery.slice(1, 3).map(({ src, alt }) => (
+          <SmartImage key={src} src={src} alt={alt} loading="lazy" className="hidden h-full w-full rounded-box object-cover md:block" />
         ))}
       </div>
 
@@ -173,7 +180,7 @@ export default function PackageDetails() {
             <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
               {[
                 { icon: FaClock, label: "Duration", value: durationText(pkg.duration) },
-                { icon: FaCalendarDays, label: "Next departure", value: formatDate(pkg.startDate, "Flexible") },
+                { icon: FaCalendarDays, label: "Next departure", value: nextDeparture(pkg.startDate) },
                 { icon: FaUsers, label: "Group size", value: pkg.maxGroupSize ? `Up to ${pkg.maxGroupSize}` : "Flexible" },
                 { icon: FaBus, label: "Transport", value: pkg.transport?.type || "Included" },
               ].map(({ icon: Icon, label, value }) => (
@@ -251,7 +258,7 @@ export default function PackageDetails() {
             </section>
           ) : null}
 
-          <Reviews packageId={pkg._id} />
+          <Reviews key={pkg._id} packageId={pkg._id} />
         </div>
 
         <aside className="lg:sticky lg:top-22 lg:h-fit">

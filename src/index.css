@@ -4,7 +4,7 @@
   themes: false;
 }
 
-/* Travel Guru brand theme: deep river teal + Bangladeshi marigold */
+/* JR Tour & Travels brand theme: deep river teal + Bangladeshi marigold */
 @plugin "daisyui/theme" {
   name: "travelguru";
   default: true;

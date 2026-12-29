@@ -115,7 +115,7 @@ export default function Register() {
           Create account
         </button>
         <p className="text-center text-xs text-base-content/60">
-          Your password is handled by Firebase Authentication and never stored by Travel Guru.
+          Your password is handled by Firebase Authentication and never stored by JR Tour & Travels.
         </p>
       </form>
     </AuthShell>

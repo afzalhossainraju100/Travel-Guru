@@ -77,7 +77,7 @@ export default function Login() {
       subtitle="Sign in to manage your trips and bookings."
       footer={
         <>
-          New to Travel Guru?{" "}
+          New to JR Tour & Travels?{" "}
           <Link to="/register" state={location.state} className="link link-primary font-semibold">
             Create an account
           </Link>

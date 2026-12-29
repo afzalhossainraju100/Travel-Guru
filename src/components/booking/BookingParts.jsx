@@ -1,5 +1,5 @@
 import { FaCircleCheck, FaCircleXmark } from "react-icons/fa6";
-import { money, formatDate, formatDateTime, statusLabel } from "../../lib/format";
+import { money, formatDate, formatDateTime, statusLabel, todayISO } from "../../lib/format";
 
 const PACKAGE_STEPS = [
   { key: "pending_approval", label: "Requested" },
@@ -48,7 +48,7 @@ export function ProgressSteps({ booking }) {
 
 export function QuoteCard({ quote, travelers }) {
   if (!quote) return null;
-  const expired = quote.validUntil && quote.validUntil < new Date().toISOString().slice(0, 10);
+  const expired = quote.validUntil && quote.validUntil < todayISO();
   return (
     <div className="rounded-box border-2 border-secondary/50 bg-secondary/5 p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -107,7 +107,7 @@ export function Timeline({ entries }) {
             {entry.note ? <p className="text-sm text-base-content/70">{entry.note}</p> : null}
             <p className="text-xs text-base-content/50">
               {formatDateTime(entry.at)} · {entry.by?.name || "System"}
-              {entry.by?.role === "admin" ? " (Travel Guru team)" : ""}
+              {entry.by?.role === "admin" ? " (JR Tour & Travels team)" : ""}
             </p>
           </div>
         </li>

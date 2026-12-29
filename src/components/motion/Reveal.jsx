@@ -1,11 +1,11 @@
-import * as m from "motion/react-m";
+import * as Motion from "motion/react-m";
 
 const EASE = [0.22, 1, 0.36, 1];
 
 /** Fades content up the first time it scrolls into view. */
 export function Reveal({ children, delay = 0, className = "" }) {
   return (
-    <m.div
+    <Motion.div
       className={className}
       initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -13,7 +13,7 @@ export function Reveal({ children, delay = 0, className = "" }) {
       transition={{ duration: 0.5, delay, ease: EASE }}
     >
       {children}
-    </m.div>
+    </Motion.div>
   );
 }
 
@@ -26,7 +26,7 @@ const item = {
 /** Grid whose direct <StaggerItem> children enter one after another. */
 export function Stagger({ children, className = "" }) {
   return (
-    <m.div
+    <Motion.div
       className={className}
       variants={group}
       initial="hidden"
@@ -34,10 +34,10 @@ export function Stagger({ children, className = "" }) {
       viewport={{ once: true, margin: "0px 0px -40px 0px" }}
     >
       {children}
-    </m.div>
+    </Motion.div>
   );
 }
 
 export function StaggerItem({ children, className = "" }) {
-  return <m.div className={className} variants={item}>{children}</m.div>;
+  return <Motion.div className={className} variants={item}>{children}</Motion.div>;
 }

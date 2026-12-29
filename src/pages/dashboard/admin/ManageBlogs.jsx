@@ -6,7 +6,7 @@ import { formatDate } from "../../../lib/format";
 import { EmptyState, ErrorState, PageLoader } from "../../../components/ui/Feedback";
 import { Modal, ConfirmDialog } from "../../../components/ui/Modal";
 
-const EMPTY = { title: "", location: "", category: "Travel", description: "", thumbnail: "", videoUrl: "", duration: "", author: "Travel Guru" };
+const EMPTY = { title: "", location: "", category: "Travel", description: "", thumbnail: "", videoUrl: "", duration: "", author: "JR Tour & Travels" };
 
 function BlogForm({ blog, onDone }) {
   const [form, setForm] = useState(blog ? { ...EMPTY, ...blog } : EMPTY);

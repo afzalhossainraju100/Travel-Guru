@@ -25,7 +25,7 @@ export default function Credits() {
       <h1 className="text-3xl font-extrabold">Photo credits</h1>
       <p className="mt-2 text-base-content/70">
         Some destination photos come from Wikimedia Commons and are used under Creative Commons
-        licenses. Other photos are from Unsplash or provided by Travel Guru.
+        licenses. Other photos are from Unsplash or provided by JR Tour & Travels.
       </p>
       <div className="mt-8 overflow-x-auto rounded-box border border-base-300 bg-base-100">
         <table className="table">

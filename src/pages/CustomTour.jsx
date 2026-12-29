@@ -7,6 +7,7 @@ import { bookingsApi } from "../services";
 import { useAuth } from "../context/AuthContext";
 import { money, todayISO } from "../lib/format";
 import { validateContact } from "../lib/validation";
+import NumberStepper from "../components/ui/NumberStepper";
 import ContactFields from "../components/booking/ContactFields";
 
 const SUGGESTED = [
@@ -181,10 +182,12 @@ export default function CustomTour() {
               <input type="date" min={custom.startDate || todayISO()} className={`input mt-1 w-full ${errors.endDate ? "input-error" : ""}`} value={custom.endDate} onChange={(e) => set("endDate")(e.target.value)} />
               {errors.endDate ? <span className="text-xs text-error">{errors.endDate}</span> : null}
             </label>
-            <label className="block">
+            <div>
               <span className="text-sm font-semibold">Travelers *</span>
-              <input type="number" min={1} max={100} className="input mt-1 w-full" value={custom.travelers} onChange={(e) => set("travelers")(Math.max(1, Number(e.target.value) || 1))} />
-            </label>
+              <div className="mt-1">
+                <NumberStepper value={custom.travelers} onChange={set("travelers")} min={1} max={100} label="travelers" />
+              </div>
+            </div>
           </div>
           {nights !== null && nights >= 0 ? (
             <p className="text-sm text-base-content/60">{nights + 1} days / {nights} nights</p>

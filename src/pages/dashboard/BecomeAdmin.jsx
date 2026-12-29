@@ -50,7 +50,7 @@ export default function BecomeAdmin() {
         <h1 className="mt-3 text-2xl font-extrabold">Request admin access</h1>
         <p className="mt-1 text-base-content/70">
           Admins manage packages, quotes, bookings and guides. Enter the security code you received from
-          the Travel Guru team — an existing admin will review your request.
+          the JR Tour & Travels team — an existing admin will review your request.
         </p>
 
         {approved ? (

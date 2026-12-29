@@ -1,7 +1,34 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+
+const FOCUSABLE = "a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])";
 
 /** Controlled modal built on daisyUI classes. Closes on Escape and backdrop click. */
 export function Modal({ open, onClose, title, children, actions, wide = false }) {
+  const box = useRef(null);
+
+  // Move focus in on open, keep Tab inside, and hand focus back on close.
+  useEffect(() => {
+    if (!open) return undefined;
+    const opener = document.activeElement;
+    const node = box.current;
+    if (!node.contains(opener)) (node.querySelector("input, textarea, select") || node).focus();
+    const onTab = (e) => {
+      if (e.key !== "Tab") return;
+      const items = [...node.querySelectorAll(FOCUSABLE)];
+      if (!items.length) return;
+      const edge = e.shiftKey ? items[0] : items.at(-1);
+      if (document.activeElement === edge || (e.shiftKey && document.activeElement === node)) {
+        e.preventDefault();
+        (e.shiftKey ? items.at(-1) : items[0]).focus();
+      }
+    };
+    node.addEventListener("keydown", onTab);
+    return () => {
+      node.removeEventListener("keydown", onTab);
+      opener?.focus?.();
+    };
+  }, [open]);
+
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (e) => e.key === "Escape" && onClose?.();
@@ -12,7 +39,7 @@ export function Modal({ open, onClose, title, children, actions, wide = false })
   if (!open) return null;
   return (
     <div className="modal modal-open modal-bottom sm:modal-middle" role="dialog" aria-modal="true" aria-label={title}>
-      <div className={`modal-box ${wide ? "sm:max-w-3xl" : ""}`}>
+      <div ref={box} tabIndex={-1} className={`modal-box outline-none ${wide ? "sm:max-w-3xl" : ""}`}>
         <div className="flex items-start justify-between gap-4">
           <h3 className="text-lg font-bold">{title}</h3>
           <button className="btn btn-sm btn-circle btn-ghost" onClick={onClose} aria-label="Close">

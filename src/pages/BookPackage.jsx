@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { keys, packagesApi, bookingsApi, authApi } from "../services";
@@ -8,6 +8,7 @@ import { money, durationText, todayISO } from "../lib/format";
 import { PageLoader, ErrorState } from "../components/ui/Feedback";
 import ContactFields from "../components/booking/ContactFields";
 import { validateContact } from "../lib/validation";
+import NumberStepper from "../components/ui/NumberStepper";
 import SmartImage from "../components/ui/SmartImage";
 
 function BookingForm({ pkg }) {
@@ -15,7 +16,11 @@ function BookingForm({ pkg }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [travelDate, setTravelDate] = useState(pkg.startDate && pkg.startDate >= todayISO() ? pkg.startDate : "");
-  const [travelers, setTravelers] = useState(1);
+  const [params] = useSearchParams();
+  const maxTravelers = Math.min(50, pkg.maxGroupSize || 50); // the API accepts 50 at most
+  const [travelers, setTravelers] = useState(() =>
+    Math.min(maxTravelers, Math.max(1, Math.floor(Number(params.get("travelers"))) || 1)),
+  );
   const [specialRequests, setSpecialRequests] = useState("");
   const [contact, setContact] = useState({
     name: user.name || "",
@@ -24,8 +29,6 @@ function BookingForm({ pkg }) {
   });
   const [saveToProfile, setSaveToProfile] = useState(!user.phoneNumber);
   const [errors, setErrors] = useState({});
-
-  const maxTravelers = pkg.maxGroupSize || 50;
 
   const mutation = useMutation({
     mutationFn: async () => {
@@ -78,18 +81,13 @@ function BookingForm({ pkg }) {
             />
             {errors.travelDate ? <span className="text-xs text-error">{errors.travelDate}</span> : null}
           </label>
-          <label className="block">
+          <div>
             <span className="text-sm font-semibold">Travelers *</span>
-            <input
-              type="number"
-              min={1}
-              max={maxTravelers}
-              className={`input mt-1 w-full ${errors.travelers ? "input-error" : ""}`}
-              value={travelers}
-              onChange={(e) => setTravelers(Math.max(1, Number(e.target.value) || 1))}
-            />
+            <div className="mt-1">
+              <NumberStepper value={travelers} onChange={setTravelers} min={1} max={maxTravelers} label="travelers" invalid={Boolean(errors.travelers)} />
+            </div>
             {errors.travelers ? <span className="text-xs text-error">{errors.travelers}</span> : null}
-          </label>
+          </div>
           <label className="block sm:col-span-2">
             <span className="text-sm font-semibold">Special requests</span>
             <textarea

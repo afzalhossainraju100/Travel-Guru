@@ -51,7 +51,15 @@ export const durationText = (duration) => {
   return `${days}D / ${nights}N`;
 };
 
-export const todayISO = () => new Date().toISOString().slice(0, 10);
+/** YYYY-MM-DD in the traveler's own time zone (UTC is still "yesterday" until 6am in Dhaka). */
+export const localISODate = (date = new Date()) =>
+  [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
+
+export const todayISO = () => localISODate();
+
+/** Departure date for display; dates that have passed are no longer on offer. */
+export const nextDeparture = (startDate) =>
+  startDate && startDate >= todayISO() ? formatDate(startDate) : "Flexible";
 
 export const STATUS_META = {
   quote_requested: { label: "Awaiting quote", tone: "badge-info", step: 0 },

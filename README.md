@@ -1,6 +1,6 @@
-# Travel Guru — Web Client
+# JR Tour & Travels — Web Client
 
-React app for Travel Guru: browse Bangladesh tour packages, book or request a custom tour, pay, and track every trip. Admins run the business from the same dashboard.
+React app for JR Tour & Travels: browse Bangladesh tour packages, book or request a custom tour, pay, and track every trip. Admins run the business from the same dashboard.
 
 **Stack:** React 19, Vite, React Router 7, TanStack Query, Tailwind CSS 4 + daisyUI 5, Firebase Auth, Stripe Elements, Recharts, Three.js (react-three-fiber).
 

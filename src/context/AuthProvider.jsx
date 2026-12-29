@@ -2,38 +2,67 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   GoogleAuthProvider,
   createUserWithEmailAndPassword,
+  getRedirectResult,
   onAuthStateChanged,
   sendEmailVerification,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
   updateProfile,
 } from "firebase/auth";
 import { useQueryClient } from "@tanstack/react-query";
-import { auth } from "../lib/firebase";
+import { auth, googleOpensInSameTab } from "../lib/firebase";
+import { rememberReturnPath } from "../lib/returnPath";
 import { authApi } from "../services";
 import { AuthContext } from "./AuthContext";
 
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: "select_account" });
 
+const RETRY_DELAYS = [800, 2500];
+
+/**
+ * Loads the profile after sign-in. A dropped connection or a server that is
+ * still waking up gets two more tries; a real refusal (4xx) fails at once.
+ */
+async function syncWithRetry(extras) {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return await authApi.sync(extras);
+    } catch (error) {
+      const temporary = !error.status || error.status >= 500;
+      if (!temporary || attempt >= RETRY_DELAYS.length) throw error;
+      await new Promise((resolve) => setTimeout(resolve, RETRY_DELAYS[attempt]));
+    }
+  }
+}
+
 export default function AuthProvider({ children }) {
   const queryClient = useQueryClient();
   const [firebaseUser, setFirebaseUser] = useState(null);
   const [profile, setProfile] = useState(null);
   const [profileError, setProfileError] = useState("");
+  const [googleError, setGoogleError] = useState(null);
   const [loading, setLoading] = useState(true);
   // Extra fields (e.g. the name typed on the register form) for the next sync.
   const pendingSyncExtras = useRef({});
+  const wasSignedIn = useRef(false);
 
   const syncProfile = useCallback(async () => {
     const extras = pendingSyncExtras.current;
     pendingSyncExtras.current = {};
-    const { user } = await authApi.sync(extras);
-    setProfile(user);
-    setProfileError("");
-    return user;
+    try {
+      const { user } = await syncWithRetry(extras);
+      setProfile(user);
+      setProfileError("");
+      return user;
+    } catch (error) {
+      pendingSyncExtras.current = extras; // keep the typed name for "Try again"
+      setProfileError(error.message);
+      throw error;
+    }
   }, []);
 
   useEffect(
@@ -43,15 +72,18 @@ export default function AuthProvider({ children }) {
         if (!user) {
           setProfile(null);
           setLoading(false);
-          queryClient.clear();
+          // Only on a real sign-out. Firebase also reports "no user" when a guest
+          // opens the site; clearing then would cancel the page's first requests.
+          if (wasSignedIn.current) queryClient.clear();
+          wasSignedIn.current = false;
           return;
         }
+        wasSignedIn.current = true;
         setLoading(true);
         try {
           await syncProfile();
-        } catch (error) {
-          setProfile(null);
-          setProfileError(error.message);
+        } catch {
+          setProfile(null); // syncProfile already stored the message to show
         } finally {
           setLoading(false);
         }
@@ -59,11 +91,22 @@ export default function AuthProvider({ children }) {
     [queryClient, syncProfile],
   );
 
+  // Same-tab Google sign-in reports a problem only after the page has come back.
+  useEffect(() => {
+    if (googleOpensInSameTab) getRedirectResult(auth).catch(setGoogleError);
+  }, []);
+
   const login = useCallback(async (email, password) => {
     await signInWithEmailAndPassword(auth, email, password);
   }, []);
 
-  const loginWithGoogle = useCallback(async () => {
+  const loginWithGoogle = useCallback(async (returnPath) => {
+    if (googleOpensInSameTab) {
+      setGoogleError(null);
+      rememberReturnPath(returnPath);
+      await signInWithRedirect(auth, googleProvider); // leaves the page
+      return;
+    }
     await signInWithPopup(auth, googleProvider);
   }, []);
 
@@ -111,6 +154,7 @@ export default function AuthProvider({ children }) {
       emailVerified: Boolean(firebaseUser?.emailVerified),
       loading,
       profileError,
+      googleError,
       login,
       loginWithGoogle,
       register,
@@ -123,7 +167,7 @@ export default function AuthProvider({ children }) {
       retrySync: syncProfile,
     }),
     [
-      firebaseUser, profile, loading, profileError, login, loginWithGoogle, register,
+      firebaseUser, profile, loading, profileError, googleError, login, loginWithGoogle, register,
       logout, resetPassword, resendVerification, refreshVerification, refreshProfile, syncProfile,
     ],
   );

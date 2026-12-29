@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
-import { FaFacebook, FaInstagram, FaLinkedin, FaYoutube, FaPhone } from "react-icons/fa6";
-import logo from "../../assets/images/logo.png";
+import { FaFacebook, FaInstagram, FaLinkedin, FaYoutube, FaPhone, FaLocationDot } from "react-icons/fa6";
+import { BRAND, MAP_URL } from "../../lib/brand";
+import { BrandLogo } from "./BrandLogo";
 
 const socials = [
   { href: "https://www.facebook.com/mmafzal.raju", label: "Facebook", icon: FaFacebook },
@@ -14,14 +15,17 @@ export default function Footer() {
     <footer className="no-print border-t border-base-300 bg-neutral text-neutral-content">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 md:grid-cols-4">
         <div className="md:col-span-2">
-          <img src={logo} alt="Travel Guru" className="h-10 w-auto rounded-lg bg-white p-1" />
+          <BrandLogo className="h-28 w-auto rounded-box bg-white p-3" />
           <p className="mt-4 max-w-md text-sm text-neutral-content/75">
             Turning your Bangladesh travel dreams into unforgettable journeys — beaches, hills, tea
             gardens, mangroves and heritage, with transparent pricing and a local guide on every trip.
           </p>
-          <p className="mt-4 flex items-center gap-2 text-sm font-semibold">
-            <FaPhone /> +880 1516503901
-          </p>
+          <a href={BRAND.phoneHref} className="mt-4 flex w-fit items-center gap-2 text-sm font-semibold hover:text-secondary">
+            <FaPhone className="shrink-0" /> {BRAND.phone}
+          </a>
+          <a href={MAP_URL} target="_blank" rel="noreferrer" className="mt-3 flex max-w-md gap-2 text-sm hover:text-secondary">
+            <FaLocationDot className="mt-0.5 shrink-0" /> {BRAND.address}
+          </a>
         </div>
         <div>
           <h3 className="font-bold">Explore</h3>
@@ -51,7 +55,7 @@ export default function Footer() {
         </div>
       </div>
       <div className="border-t border-white/10 py-5 text-center text-xs text-neutral-content/60">
-        © {new Date().getFullYear()} Travel Guru. All rights reserved. ·{" "}
+        © {new Date().getFullYear()} {BRAND.name}. All rights reserved. ·{" "}
         <Link className="hover:text-secondary" to="/credits">Photo credits</Link>
       </div>
     </footer>
